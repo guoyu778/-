@@ -181,7 +181,7 @@ export default function ResourceDetail({
 
               {/* Price Tag */}
               <div className="pt-2 border-t border-white/5 flex items-center justify-between text-xs">
-                <span className="text-slate-450 font-medium">资源售价:</span>
+                <span className="text-slate-400 font-medium">资源售价:</span>
                 {resource.isFree ? (
                   <span className="font-bold text-accent-cyan">免费公开</span>
                 ) : (
@@ -277,7 +277,7 @@ export default function ResourceDetail({
                   <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                     自定义参数输入对照表 (MQL Input Parameters)
                   </h3>
-                  <span className="text-[10px] bg-white/5 px-2 py-0.5 rounded-xs text-slate-350">
+                  <span className="text-[10px] bg-white/5 px-2 py-0.5 rounded-xs text-slate-300">
                     属性面板中配置修改
                   </span>
                 </div>
@@ -299,7 +299,7 @@ export default function ResourceDetail({
                             <td className="py-3 px-4 font-mono font-bold text-accent-cyan select-all">{p.name}</td>
                             <td className="py-3 px-4 font-mono text-slate-400 text-[11px]">{p.type}</td>
                             <td className="py-3 px-4 font-mono font-bold text-white/90">{p.defaultValue}</td>
-                            <td className="py-3 px-4 text-slate-350">{p.description}</td>
+                            <td className="py-3 px-4 text-slate-300">{p.description}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -354,7 +354,7 @@ export default function ResourceDetail({
                     
                     {/* Interactive Star rating slider/selector */}
                     <div className="flex items-center space-x-1.5 bg-black/40 rounded-md px-2 py-0.5 border border-white/10">
-                      <span className="text-[10px] text-slate-405">评分:</span>
+                      <span className="text-[10px] text-slate-400">评分:</span>
                       <div className="flex">
                         {[1, 2, 3, 4, 5].map((score) => (
                           <button
@@ -364,7 +364,7 @@ export default function ResourceDetail({
                             className="p-0.5 transition-transform hover:scale-125 cursor-pointer"
                           >
                             <Star 
-                              className={`h-4 w-4 ${score <= commentRating ? 'text-amber-500 fill-amber-505' : 'text-slate-600'}`} 
+                              className={`h-4 w-4 ${score <= commentRating ? 'text-amber-500 fill-amber-500' : 'text-slate-600'}`} 
                             />
                           </button>
                         ))}
@@ -386,7 +386,7 @@ export default function ResourceDetail({
                   <div className="flex items-center justify-between">
                     {!currentUser && (
                       <span className="text-[10px] text-slate-500 leading-none">
-                        当前为 <span className="text-slate-450 font-bold">游客讨论模式</span>，登录后可解锁积分权益。
+                        当前为 <span className="text-slate-400 font-bold">游客讨论模式</span>，登录后可解锁积分权益。
                       </span>
                     )}
                     {currentUser && <div />}
@@ -488,7 +488,7 @@ export default function ResourceDetail({
               className="h-8 w-8 rounded-full object-cover border border-white/10"
             />
             <div>
-              <span className="text-[11px] block text-slate-350">
+              <span className="text-[11px] block text-slate-300">
                 资源著作权归: <span className="font-semibold text-white">{resource.author.name}</span>
               </span>
               <span className="text-[10px] text-slate-500 leading-none block">{resource.author.level}</span>

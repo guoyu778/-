@@ -2,5 +2,5 @@
   "name": "Forex Resource Share",
   "description": "一个专业的外汇EA、指标、模板和脚本资源分享与交流平台",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

@@ -25,25 +25,25 @@ export default function ResourceCard({ resource, onClick }: ResourceCardProps) {
       case 'indicator':
         return {
           title: '趋势指标',
-          bg: 'bg-indigo-500/10 text-indigo-300 border-indigo-550/20',
+          bg: 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20',
           dot: 'bg-indigo-400'
         };
       case 'template':
         return {
           title: '精美模板',
-          bg: 'bg-purple-500/10 text-purple-300 border-purple-550/20',
+          bg: 'bg-purple-500/10 text-purple-300 border-purple-500/20',
           dot: 'bg-purple-400'
         };
       case 'script':
         return {
           title: '实用脚本',
-          bg: 'bg-amber-500/10 text-amber-300 border-amber-550/20',
+          bg: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
           dot: 'bg-amber-400'
         };
       default:
         return {
           title: '其他资源',
-          bg: 'bg-slate-500/10 text-slate-400 border-slate-550/20',
+          bg: 'bg-slate-500/10 text-slate-400 border-slate-500/20',
           dot: 'bg-slate-400'
         };
     }
@@ -99,7 +99,7 @@ export default function ResourceCard({ resource, onClick }: ResourceCardProps) {
             {resource.tags.slice(0, 3).map((tag, idx) => (
               <span 
                 key={idx} 
-                className="inline-block text-[10px] font-medium text-slate-450 bg-white/5 px-2 py-0.5 rounded-md border border-white/5"
+                className="inline-block text-[10px] font-medium text-slate-400 bg-white/5 px-2 py-0.5 rounded-md border border-white/5"
               >
                 #{tag}
               </span>
@@ -117,7 +117,7 @@ export default function ResourceCard({ resource, onClick }: ResourceCardProps) {
               className="h-6 w-6 rounded-full object-cover border border-white/10"
             />
             <div className="flex flex-col text-[10px]">
-              <span className="font-semibold text-slate-350 flex items-center space-x-0.5">
+              <span className="font-semibold text-slate-300 flex items-center space-x-0.5">
                 <span>{resource.author.name}</span>
                 {resource.author.isPro && <Award className="h-3 w-3 text-accent-cyan stroke-[2.5]" />}
               </span>
@@ -128,7 +128,7 @@ export default function ResourceCard({ resource, onClick }: ResourceCardProps) {
           {/* Rating and Downloads */}
           <div className="flex items-center space-x-3 text-[11px] font-medium">
             <span className="flex items-center space-x-0.5 text-amber-500 font-mono">
-              <Star className="h-3.5 w-3.5 text-amber-550 fill-amber-500" />
+              <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
               <span>{resource.rating.toFixed(1)}</span>
             </span>
             <span className="flex items-center space-x-0.5 text-slate-400 font-mono">

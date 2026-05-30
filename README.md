@@ -1,20 +1,27 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# FX HUB 外汇资源分享网
 
-# Run and deploy your AI Studio app
+一个面向 MT4/MT5 交易员的外汇资源分享网站，聚合 EA、指标、模板、脚本等资源，并提供搜索筛选、评分评论、资源发布和模拟下载体验。
 
-This contains everything you need to run your app locally.
+## 功能
 
-View your app in AI Studio: https://ai.studio/apps/31c329d1-a2c2-4832-adf1-b167ac2864b5
+- 首页展示资源统计、热门下载榜、最新发布和风险提示
+- 按 EA、指标、模板、脚本分类筛选
+- 按平台 MT4、MT5、MT4/MT5 过滤，并支持关键词搜索
+- 资源详情页展示介绍、安装说明、参数表、评分评论和积分下载
+- 登录/注册演示账号，并可发布新资源到本地浏览器存储
 
-## Run Locally
+## 本地运行
 
-**Prerequisites:**  Node.js
+**前置要求：** Node.js
 
+```bash
+npm install
+npm run dev
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## 验证
+
+```bash
+npm run lint
+npm run build
+```

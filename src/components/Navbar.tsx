@@ -96,7 +96,7 @@ export default function Navbar({ currentUser, onLoginClick, onLogoutClick, onSha
                     <button 
                       onClick={handleResetPoints}
                       title="重置或充值试用积分"
-                      className="text-slate-405 hover:text-accent-cyan transition-colors p-0.5"
+                      className="text-slate-400 hover:text-accent-cyan transition-colors p-0.5"
                     >
                       <RefreshCw className="h-2.5 w-2.5 animate-hover:spin" />
                     </button>

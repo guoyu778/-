@@ -12,7 +12,7 @@ export interface Comment {
   content: string;
   rating?: number;
   likes: number;
-  likedBy: string[]; // List of userIds who liked this comment
+  likedBy: string[];
 }
 
 export interface Parameter {
@@ -23,6 +23,8 @@ export interface Parameter {
 }
 
 export type ResourceCategory = 'ea' | 'indicator' | 'template' | 'script';
+export type PlatformFilter = 'all' | Resource['platform'];
+export type SortKey = 'downloads' | 'rating' | 'releaseDate';
 
 export interface Resource {
   id: string;
@@ -43,13 +45,13 @@ export interface Resource {
   };
   tags: string[];
   parameters: Parameter[];
-  screenshots: string[]; // Tailwind background gradient descriptions
+  screenshots: string[];
   rating: number;
   ratingsCount: number;
   comments: Comment[];
   fileSize: string;
   isFree: boolean;
-  price?: number; // Price in "积分" (points)
+  price?: number;
 }
 
 export interface User {
@@ -58,7 +60,7 @@ export interface User {
   nickname: string;
   avatar: string;
   email: string;
-  points: number; // Demo platform currency for downloading premium assets
+  points: number;
   isVip: boolean;
   joinedAt: string;
 }
