@@ -53,7 +53,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
       }
       
       const newUser: User = {
-        id: 'u-' + Date.now(),
+        id: 'u-' + crypto.randomUUID(),
         username: username.trim(),
         nickname: nickname.trim(),
         avatar: selectedAvatar,
@@ -68,12 +68,12 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
     } else {
       // Simulate Login
       const mockUser: User = {
-        id: 'u-' + username.toLowerCase(),
+        id: 'u-' + crypto.randomUUID(),
         username: username.trim(),
-        nickname: username.trim() === 'shenggao' ? '盛大操盘手' : username.trim() + '交易员',
-        avatar: username.trim() === 'shenggao' ? AVATARS[0] : AVATARS[Math.floor(Math.random() * AVATARS.length)],
-        email: username.trim() === 'shenggao' ? 'shenggao668@gmail.com' : username.trim() + '@forex.com',
-        points: username.trim() === 'shenggao' ? 150 : 80,
+        nickname: username.trim() + '交易员',
+        avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)],
+        email: username.trim() + '@example.com',
+        points: 80,
         isVip: true,
         joinedAt: '2026-05-10'
       };

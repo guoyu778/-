@@ -81,7 +81,7 @@ export default function ShareModal({ isOpen, onClose, currentUser, onShareSucces
     ];
 
     const newResource: Resource = {
-      id: 'res-' + Date.now(),
+      id: 'res-' + crypto.randomUUID(),
       title: title.trim(),
       category,
       platform,

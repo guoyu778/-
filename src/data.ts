@@ -334,7 +334,7 @@ export const INITIAL_USER: User = {
   username: 'shenggao',
   nickname: '盛大操盘手',
   avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&h=100&q=80',
-  email: 'shenggao668@gmail.com',
+  email: 'user@example.com',
   points: 150, // 150 start credits for downloading paid objects
   isVip: true,
   joinedAt: '2026-05-10'
