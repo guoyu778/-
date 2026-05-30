@@ -305,7 +305,7 @@ export default function ShareModal({ isOpen, onClose, currentUser, onShareSucces
           {/* Input parameters (Key table in MT4/MT5) */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-slate-305 flex items-center space-x-1.5">
+              <label className="text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
                 <Code2 className="h-4 w-4 text-accent-cyan" />
                 <span>核心输入参数配置 (MQL Input Parameters)</span>
               </label>
@@ -355,12 +355,12 @@ export default function ShareModal({ isOpen, onClose, currentUser, onShareSucces
                         placeholder="释义 (e.g. 追踪止损点数)"
                         value={p.description}
                         onChange={(e) => handleParamChange(idx, 'description', e.target.value)}
-                        className="w-full rounded-md border border-white/10 bg-black/30 py-1.5 px-2 text-xs text-slate-350 focus:border-accent-cyan focus:outline-hidden"
+                        className="w-full rounded-md border border-white/10 bg-black/30 py-1.5 px-2 text-xs text-slate-300 focus:border-accent-cyan focus:outline-hidden"
                       />
                       <button
                         type="button"
                         onClick={() => handleRemoveParam(idx)}
-                        className="rounded-md p-1 hover:bg-rose-500/10 hover:text-rose-400 text-slate-505 transition-colors cursor-pointer"
+                        className="rounded-md p-1 hover:bg-rose-500/10 hover:text-rose-400 text-slate-500 transition-colors cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -380,7 +380,7 @@ export default function ShareModal({ isOpen, onClose, currentUser, onShareSucces
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-350 hover:bg-white/10 transition-colors cursor-pointer"
+              className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10 transition-colors cursor-pointer"
             >
               取消
             </button>

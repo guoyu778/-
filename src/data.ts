@@ -168,7 +168,7 @@ Spectra 趋势共振分形指标专为日内波段（Day Trading）设计。不�
     downloads: 2150,
     fileSize: '55 KB',
     isFree: false,
-    price: 30, // Needs 30 system credits
+    price: 30,
     author: {
       id: 'auth-procalc',
       name: '极速交易员-Jack',
@@ -248,7 +248,7 @@ Spectra 趋势共振分形指标专为日内波段（Day Trading）设计。不�
     tags: ['禅风设计', '裸K交易', '护眼极简', '画线模板'],
     parameters: [],
     screenshots: [
-      'bg-gradient-to-tr from-[#12181b] via-[#1a2327] to-[#1e2a2f] border-slate-705'
+      'bg-gradient-to-tr from-[#12181b] via-[#1a2327] to-[#1e2a2f] border-slate-700'
     ],
     rating: 4.5,
     ratingsCount: 20,
@@ -335,7 +335,7 @@ export const INITIAL_USER: User = {
   nickname: '盛大操盘手',
   avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&h=100&q=80',
   email: 'shenggao668@gmail.com',
-  points: 150, // 150 start credits for downloading paid objects
+  points: 150,
   isVip: true,
   joinedAt: '2026-05-10'
 };

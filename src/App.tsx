@@ -4,20 +4,32 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Resource, User, Comment, ResourceCategory } from './types';
+import { Resource, User, Comment, ResourceCategory, PlatformFilter, SortKey } from './types';
 import { INITIAL_RESOURCES, INITIAL_USER } from './data';
 import Navbar from './components/Navbar';
 import ResourceCard from './components/ResourceCard';
 import ResourceDetail from './components/ResourceDetail';
 import LoginModal from './components/LoginModal';
 import ShareModal from './components/ShareModal';
-import { 
-  Search, SlidersHorizontal, BookOpen, Layers, 
-  HelpCircle, Sparkles, Star, Download, TrendingUp, AlertCircle 
+import {
+  Search, Sparkles, Download, TrendingUp, AlertCircle,
+  ShieldCheck, Users, UploadCloud, Gauge, Activity
 } from 'lucide-react';
 
+const platformOptions: { value: PlatformFilter; label: string }[] = [
+  { value: 'all', label: '全部平台' },
+  { value: 'MT4', label: '支持 MT4' },
+  { value: 'MT5', label: '支持 MT5' },
+  { value: 'MT4/MT5', label: '双适配 MT4/MT5' },
+];
+
+const sortOptions: { value: SortKey; label: string }[] = [
+  { value: 'downloads', label: '最多下载' },
+  { value: 'rating', label: '评分星级' },
+  { value: 'releaseDate', label: '最新发布' },
+];
+
 export default function App() {
-  // Persistence state
   const [resources, setResources] = useState<Resource[]>(() => {
     const saved = localStorage.getItem('forex_resources');
     return saved ? JSON.parse(saved) : INITIAL_RESOURCES;
@@ -28,18 +40,15 @@ export default function App() {
     return saved ? JSON.parse(saved) : INITIAL_USER;
   });
 
-  // Searching, sorting, and filtering
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ResourceCategory | 'all'>('all');
-  const [selectedPlatform, setSelectedPlatform] = useState<'all' | 'MT4' | 'MT5' | 'MT4/MT5'>('all');
-  const [sortBy, setSortBy] = useState<'downloads' | 'rating' | 'releaseDate'>('downloads');
+  const [selectedPlatform, setSelectedPlatform] = useState<PlatformFilter>('all');
+  const [sortBy, setSortBy] = useState<SortKey>('downloads');
 
-  // Modal controllers
   const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
 
-  // Sync state with localStorage
   useEffect(() => {
     localStorage.setItem('forex_resources', JSON.stringify(resources));
   }, [resources]);
@@ -48,7 +57,6 @@ export default function App() {
     localStorage.setItem('forex_current_user', JSON.stringify(currentUser));
   }, [currentUser]);
 
-  // Listen to point updates from Navbar's bonus click trigger
   useEffect(() => {
     const handlePointsUpdate = (e: Event) => {
       const addedPoints = (e as CustomEvent).detail || 0;
@@ -63,7 +71,6 @@ export default function App() {
     return () => window.removeEventListener('update-user-points', handlePointsUpdate);
   }, [currentUser]);
 
-  // Auth helper
   const handleLoginSuccess = (user: User) => {
     setCurrentUser(user);
     setIsLoginOpen(false);
@@ -75,7 +82,6 @@ export default function App() {
     alert('已成功退出账号');
   };
 
-  // Resources action
   const handleAddNewResource = (newRes: Resource) => {
     setResources([newRes, ...resources]);
     alert(`恭喜！资源 "${newRes.title}" 发布共享成功！`);
@@ -86,7 +92,6 @@ export default function App() {
       if (res.id === resourceId) {
         const nextComments = [newComment, ...res.comments];
         
-        // Dynamic re-calculation of star rating averages!
         const ratingsOnly = nextComments.map(c => c.rating).filter((r): r is number => typeof r === 'number');
         const nextRatingCount = ratingsOnly.length;
         const nextRatingAverage = nextRatingCount > 0 
@@ -124,7 +129,6 @@ export default function App() {
   };
 
   const handleDownloadDeduction = (resourceId: string, costPoints?: number) => {
-    // Increment download counter
     setResources(prev => prev.map(res => {
       if (res.id === resourceId) {
         return { ...res, downloads: res.downloads + 1 };
@@ -132,7 +136,6 @@ export default function App() {
       return res;
     }));
 
-    // Deduct points from user if cost exists
     if (costPoints && currentUser) {
       setCurrentUser({
         ...currentUser,
@@ -140,7 +143,6 @@ export default function App() {
       });
     }
 
-    // Refresh selected resource modal download stats immediately
     if (selectedResource && selectedResource.id === resourceId) {
       setSelectedResource({
         ...selectedResource,
@@ -149,19 +151,15 @@ export default function App() {
     }
   };
 
-  // Filter and Search mechanism
   const processedResources = resources.filter(res => {
-    // 1. Category check
     if (selectedCategory !== 'all' && res.category !== selectedCategory) return false;
-    
-    // 2. Platform check
+
     if (selectedPlatform !== 'all') {
       if (selectedPlatform === 'MT4' && !res.platform.includes('MT4')) return false;
       if (selectedPlatform === 'MT5' && !res.platform.includes('MT5')) return false;
       if (selectedPlatform === 'MT4/MT5' && res.platform !== 'MT4/MT5') return false;
     }
 
-    // 3. Search query check (fuzzy matching title, description and tags)
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       const matchTitle = res.title.toLowerCase().includes(q);
@@ -178,10 +176,17 @@ export default function App() {
     return 0;
   });
 
+  const totalDownloads = resources.reduce((sum, res) => sum + res.downloads, 0);
+  const averageRating = resources.length > 0
+    ? (resources.reduce((sum, res) => sum + res.rating, 0) / resources.length).toFixed(1)
+    : '0.0';
+  const latestResources = [...resources]
+    .sort((a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime())
+    .slice(0, 3);
+
   return (
     <div className="min-h-screen bg-dark-slate text-slate-100 flex flex-col font-sans">
       
-      {/* Universal header navigation */}
       <Navbar 
         currentUser={currentUser}
         onLoginClick={() => setIsLoginOpen(true)}
@@ -195,36 +200,46 @@ export default function App() {
         }}
       />
 
-      {/* Majestic Header / Workstation Hero Spotlights */}
       <div className="relative overflow-hidden bg-[#090A0E]/30 border-b border-white/5 py-16 sm:py-20">
-        
-        {/* Subtle geometric radar backgrounds & glowing grid points */}
         <div className="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80">
           <div className="relative left-[calc(50%-11rem)] aspect-1155/678 w-[36rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-accent-cyan/25 to-[#4f46e5]/10 opacity-30 sm:left-[calc(50%-30rem)] sm:w-[72rem]" />
         </div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:42px_42px] opacity-30" />
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative">
-          
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Primary message */}
             <div className="lg:col-span-7 space-y-6 text-left">
               <div className="inline-flex items-center space-x-2 rounded-full border border-accent-cyan/20 bg-accent-cyan/5 px-3 py-1 text-xs text-accent-cyan">
                 <Sparkles className="h-4 w-4 text-accent-cyan font-bold" />
-                <span>社区汇聚 4,200 个经过策略回测验证的交易策略</span>
+                <span>EA · 指标 · 模板 · 脚本资源分享社区</span>
               </div>
               
               <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-                解密量化世界，共享高胜率<br />
+                分享外汇交易工具，沉淀<br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-cyan via-accent-teal to-blue-400">
-                  外汇 EA、指标及算法脚本
+                  可回测、可交流、可下载的资源库
                 </span>
               </h1>
               
               <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl">
-                欢迎来到华人领先的外汇资源分享平台。无论您是马丁网格拥趸、谐波看盘专家还是剥头皮裸K拥抱者，均能在这里找到并下载理想的实战武器，共筑智能交易之梦。
+                面向 MT4/MT5 交易员的资源分享网站，集中展示智能 EA、趋势指标、看盘模板和辅助脚本。每个资源都附带参数说明、安装指南、社区评分与下载入口，便于新手快速上手，也方便作者发布自己的交易工具。
               </p>
 
-              {/* Central Search Bar */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+                {[
+                  { label: '公开资源', value: resources.length, icon: UploadCloud },
+                  { label: '累计下载', value: totalDownloads.toLocaleString(), icon: Download },
+                  { label: '平均评分', value: averageRating, icon: Gauge },
+                  { label: '会员互动', value: '评论/评分', icon: Users },
+                ].map((item) => (
+                  <div key={item.label} className="glass rounded-xl p-3 border border-white/10">
+                    <item.icon className="h-4 w-4 text-accent-cyan mb-2" />
+                    <div className="text-lg font-black text-white font-mono">{item.value}</div>
+                    <div className="text-[10px] text-slate-500">{item.label}</div>
+                  </div>
+                ))}
+              </div>
+
               <div className="max-w-md">
                 <div className="relative flex items-center">
                   <span className="absolute left-3.5 text-slate-500">
@@ -232,15 +247,15 @@ export default function App() {
                   </span>
                   <input
                     type="text"
-                    placeholder="输入关键词进行搜索... (例: 马丁, 黄金, 指标)"
+                    placeholder="搜索 EA / 指标 / 模板... 例：黄金、网格、趋势"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-black/40 py-3.5 pl-11 pr-4 text-sm text-white placeholder-slate-550 focus:border-accent-cyan focus:outline-hidden ring-1 ring-white/5 focus:ring-accent-cyan/15 hover:border-white/15 shadow-inner transition-all"
+                    className="w-full rounded-xl border border-white/10 bg-black/40 py-3.5 pl-11 pr-4 text-sm text-white placeholder-slate-500 focus:border-accent-cyan focus:outline-hidden ring-1 ring-white/5 focus:ring-accent-cyan/15 hover:border-white/15 shadow-inner transition-all"
                   />
                   {searchQuery && (
                     <button 
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-3.5 text-xs font-semibold text-slate-505 hover:text-accent-cyan cursor-pointer"
+                      className="absolute right-3.5 text-xs font-semibold text-slate-500 hover:text-accent-cyan cursor-pointer"
                     >
                       清空
                     </button>
@@ -249,15 +264,18 @@ export default function App() {
               </div>
             </div>
 
-            {/* Quick platform stats card (Aesthetic Grid) */}
             <div className="lg:col-span-5 bg-black/20 p-6 rounded-2xl border border-white/10 space-y-5 glass shadow-xl shadow-black/30">
               <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center space-x-1.5 border-b border-white/5 pb-3">
                 <TrendingUp className="h-4 w-4 text-accent-cyan" />
-                <span>社区周推荐策略排行榜</span>
+                <span>本周热门资源榜</span>
               </h3>
 
               <div className="space-y-3.5">
-                {resources.slice(0, 3).map((res, index) => (
+                {resources
+                  .slice()
+                  .sort((a, b) => b.downloads - a.downloads)
+                  .slice(0, 3)
+                  .map((res, index) => (
                   <div 
                     key={res.id}
                     onClick={() => setSelectedResource(res)}
@@ -272,32 +290,34 @@ export default function App() {
                         {res.category.toUpperCase()} • {res.platform}
                       </span>
                     </div>
-                    <span className="text-[11px] font-mono font-semibold text-accent-cyan">
+                    <span className="text-[11px] font-mono font-semibold text-accent-cyan whitespace-nowrap">
                       {res.downloads}次下载
                     </span>
                   </div>
                 ))}
               </div>
+
+              <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-xs text-amber-100/90 leading-relaxed">
+                <div className="flex items-center gap-2 font-bold text-amber-200 mb-1">
+                  <ShieldCheck className="h-4 w-4" />
+                  风险提示
+                </div>
+                外汇及差价合约交易存在高风险。本站资源仅用于学习、回测与技术交流，不构成投资建议；任何 EA 或指标实盘前请先在模拟账户充分验证。
+              </div>
             </div>
           </div>
-
         </div>
       </div>
 
-      {/* Main Grid View */}
       <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 flex-1">
-        
-        {/* Navigation Filters */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0 border-b border-white/5 pb-6 mb-8 gap-4">
-          
-          {/* Category choices tabs */}
           <div className="flex flex-wrap gap-2">
             {[
               { id: 'all', label: '全部资源' },
-              { id: 'ea', label: '智能EA (Expert)' },
-              { id: 'indicator', label: '辅助指标' },
-              { id: 'template', label: '看盘模板' },
-              { id: 'script', label: '快捷脚本' },
+              { id: 'ea', label: 'EA 自动交易' },
+              { id: 'indicator', label: '指标工具' },
+              { id: 'template', label: '模板套装' },
+              { id: 'script', label: '脚本插件' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -313,19 +333,17 @@ export default function App() {
             ))}
           </div>
 
-          {/* Sorters and platform config selectors */}
           <div className="flex flex-wrap items-center gap-3.5 text-xs">
             <div className="flex items-center space-x-2">
               <span className="text-slate-500">平台:</span>
               <select
                 value={selectedPlatform}
-                onChange={(e) => setSelectedPlatform(e.target.value as any)}
-                className="rounded-md border border-white/10 bg-black/30 text-slate-350 py-1.5 px-3 focus:outline-hidden focus:border-accent-cyan"
+                onChange={(e) => setSelectedPlatform(e.target.value as PlatformFilter)}
+                className="rounded-md border border-white/10 bg-black/30 text-slate-300 py-1.5 px-3 focus:outline-hidden focus:border-accent-cyan"
               >
-                <option value="all">全部平台</option>
-                <option value="MT4">支持 MT4</option>
-                <option value="MT5">支持 MT5</option>
-                <option value="MT4/MT5">双适配 (MQL4/MQL5)</option>
+                {platformOptions.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
               </select>
             </div>
 
@@ -333,18 +351,34 @@ export default function App() {
               <span className="text-slate-500">排序:</span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="rounded-md border border-white/10 bg-black/30 text-slate-350 py-1.5 px-3 focus:outline-hidden focus:border-accent-cyan"
+                onChange={(e) => setSortBy(e.target.value as SortKey)}
+                className="rounded-md border border-white/10 bg-black/30 text-slate-300 py-1.5 px-3 focus:outline-hidden focus:border-accent-cyan"
               >
-                <option value="downloads">最多下载</option>
-                <option value="rating">评分星级</option>
-                <option value="releaseDate">最新发布</option>
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
               </select>
             </div>
           </div>
         </div>
 
-        {/* Resources Cards Grid */}
+        <section className="mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+          {latestResources.map((res) => (
+            <button
+              key={res.id}
+              onClick={() => setSelectedResource(res)}
+              className="group text-left rounded-2xl border border-white/10 bg-white/[0.03] p-4 hover:border-accent-cyan/40 hover:bg-accent-cyan/[0.04] transition-all"
+            >
+              <div className="flex items-center gap-2 text-[10px] text-accent-cyan font-mono mb-2">
+                <Activity className="h-3.5 w-3.5" />
+                <span>最新发布 · {res.releaseDate}</span>
+              </div>
+              <h3 className="text-sm font-bold text-white group-hover:text-accent-cyan truncate">{res.title}</h3>
+              <p className="mt-1 text-xs text-slate-500 line-clamp-2">{res.description}</p>
+            </button>
+          ))}
+        </section>
+
         {processedResources.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {processedResources.map((res) => (
@@ -362,16 +396,15 @@ export default function App() {
             </div>
             <h3 className="text-sm font-bold text-white">未找到匹配的交易资源</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
-              很抱歉，当前筛选条件下暂无公开交易策略。您可以试着修改筛选项或点击右上角「发布/共享资源」提交您的首款策略！
+              当前筛选条件下暂无资源。请调整关键词/分类，或点击右上角「发布/共享资源」提交您的 EA、指标或模板。
             </p>
           </div>
         )}
       </main>
 
-      {/* Footer Details */}
       <footer className="mt-auto border-t border-white/5 bg-black/20 py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 space-y-3">
-          <p>© 2026 外汇资源分享网. 一个专注量化程序、EA、指标与策略脚本的代码分享社区.</p>
+          <p>© 2026 FX HUB 外汇资源分享网. 专注 EA、指标、模板与脚本的交流下载社区.</p>
           <div className="flex justify-center space-x-4">
             <span className="hover:text-slate-300 cursor-pointer transition-colors">服务协议</span>
             <span>•</span>
@@ -382,14 +415,12 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Login and Registration Dialog Overlay */}
       <LoginModal 
         isOpen={isLoginOpen}
         onClose={() => setIsLoginOpen(false)}
         onLoginSuccess={handleLoginSuccess}
       />
 
-      {/* Dynamic Resource detailed sheet */}
       {selectedResource && (
         <ResourceDetail 
           resource={selectedResource}
@@ -402,7 +433,6 @@ export default function App() {
         />
       )}
 
-      {/* New resource sharing creator */}
       <ShareModal 
         isOpen={isShareOpen}
         onClose={() => setIsShareOpen(false)}
