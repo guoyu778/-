@@ -45,15 +45,19 @@ export default function ResourceDetail({
 
   const handlePostCommentSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!commentContent.trim()) return;
+    if (!commentContent.trim() || commentContent.length > 2000) return;
 
-    // Use current user details or generate an anonymous name if they aren't logged in yet
-    const authorName = currentUser ? currentUser.nickname : '游客交易员';
-    const authorAvatar = currentUser ? currentUser.avatar : 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=100&h=100&q=80';
-    const authorId = currentUser ? currentUser.id : 'u-anonymous';
+    if (!currentUser) {
+      onTriggerAuth();
+      return;
+    }
+
+    const authorName = currentUser.nickname;
+    const authorAvatar = currentUser.avatar;
+    const authorId = currentUser.id;
 
     const newComment: Comment = {
-      id: 'comment-' + Date.now(),
+      id: 'comment-' + crypto.randomUUID(),
       userId: authorId,
       userName: authorName,
       userAvatar: authorAvatar,
@@ -376,20 +380,16 @@ export default function ResourceDetail({
                     <textarea
                       required
                       rows={3}
+                      maxLength={2000}
                       value={commentContent}
                       onChange={(e) => setCommentContent(e.target.value)}
-                      placeholder={currentUser ? `${currentUser.nickname}，在这里留下您的体验心得吧...` : '提示：以游客身份讨论，登录社区后可绑定您的账户。'}
+                      placeholder={currentUser ? `${currentUser.nickname}，在这里留下您的体验心得吧...` : '请先登录后再发表评论。'}
                       className="w-full rounded-lg border border-white/10 bg-black/40 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-accent-cyan focus:outline-hidden"
                     />
                   </div>
 
                   <div className="flex items-center justify-between">
-                    {!currentUser && (
-                      <span className="text-[10px] text-slate-500 leading-none">
-                        当前为 <span className="text-slate-450 font-bold">游客讨论模式</span>，登录后可解锁积分权益。
-                      </span>
-                    )}
-                    {currentUser && <div />}
+                    <div />
 
                     <button
                       type="submit"
